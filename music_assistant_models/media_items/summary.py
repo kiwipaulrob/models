@@ -16,6 +16,7 @@ available through the regular ``get`` commands.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from mashumaro.config import BaseConfig
 from mashumaro.dialect import Dialect
@@ -71,9 +72,6 @@ class SummaryDialect(Dialect):
     """
 
     omit_none = True
-    # omit fields still at their default: keeps slim listings slim (e.g. a
-    # play_count of 0, an empty version) while real values still serialize
-    omit_default = True
     serialization_strategy = {  # noqa: RUF012
         MediaItemMetadata: {
             "serialize": lambda v: v.to_dict(),
@@ -101,8 +99,10 @@ class _SummaryBase:
     available: bool = True
     metadata: MediaItemMetadata = field(default_factory=MediaItemMetadataSummary)
     # play_count is a full-item field: summaries never carry it, so it stays
-    # None here and omit_none drops it from slim listing payloads entirely
-    play_count: int | None = None
+    # None here and omit_none drops it from slim listing payloads entirely.
+    # Any so the None default stays compatible with the full item's int
+    # definition under multiple inheritance (mypy).
+    play_count: Any = None
 
 
 @dataclass(kw_only=True, eq=False)
