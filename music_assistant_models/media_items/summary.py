@@ -67,8 +67,7 @@ class SummaryDialect(Dialect):
 
     Omits None-valued fields and (de)serializes nested metadata as its summary variant.
     Client-facing fields (media_type, available, provider_mappings) are emitted
-    even at their defaults; play_count is the one exception, dropped by
-    _SummaryBase.to_dict when zero so slim listings stay slim.
+    even at their defaults.
     """
 
     omit_none = True
@@ -98,13 +97,9 @@ class _SummaryBase:
     provider_mappings: set[ProviderMapping] = field(default_factory=set)
     available: bool = True
     metadata: MediaItemMetadata = field(default_factory=MediaItemMetadataSummary)
-
-    def to_dict(self) -> dict:  # type: ignore[override]
-        """Serialize, dropping a zero play_count (the slim-listings convention)."""
-        data = super().to_dict()
-        if not data.get("play_count"):
-            data.pop("play_count", None)
-        return data
+    # play_count is a full-item field: summaries never carry it, so it stays
+    # None here and omit_none drops it from slim listing payloads entirely
+    play_count: int | None = None
 
 
 @dataclass(kw_only=True, eq=False)
