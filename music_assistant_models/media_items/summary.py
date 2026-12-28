@@ -65,14 +65,13 @@ class SummaryDialect(Dialect):
     """
     Serialization dialect for summary items.
 
-    Omits None-valued and default-valued fields and (de)serializes nested
-    metadata as its summary variant.
+    Omits None-valued fields and (de)serializes nested metadata as its summary variant.
+    Client-facing fields (media_type, available, provider_mappings) are emitted
+    even at their defaults; play_count is the one exception, dropped by
+    _SummaryBase.to_dict when zero so slim listings stay slim.
     """
 
     omit_none = True
-    # omit fields still at their default: keeps slim listings slim (e.g. a
-    # play_count of 0, an empty version) while real values still serialize
-    omit_default = True
     serialization_strategy = {  # noqa: RUF012
         MediaItemMetadata: {
             "serialize": lambda v: v.to_dict(),
@@ -99,6 +98,13 @@ class _SummaryBase:
     provider_mappings: set[ProviderMapping] = field(default_factory=set)
     available: bool = True
     metadata: MediaItemMetadata = field(default_factory=MediaItemMetadataSummary)
+
+    def to_dict(self) -> dict:  # type: ignore[override]
+        """Serialize, dropping a zero play_count (the slim-listings convention)."""
+        data = super().to_dict()
+        if not data.get("play_count"):
+            data.pop("play_count", None)
+        return data
 
 
 @dataclass(kw_only=True, eq=False)
