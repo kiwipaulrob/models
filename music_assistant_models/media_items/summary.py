@@ -16,6 +16,7 @@ available through the regular ``get`` commands.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from mashumaro.config import BaseConfig
 from mashumaro.dialect import Dialect
@@ -99,7 +100,12 @@ class _SummaryBase:
     metadata: MediaItemMetadata = field(default_factory=MediaItemMetadataSummary)
     # play_count is a full-item field: summaries never carry it, so it stays
     # None here and omit_none drops it from slim listing payloads entirely
-    play_count: int | None = None
+    # Any so the None default stays compatible with the full item's int
+    # definition under multiple inheritance (mypy).
+    play_count: Any = None
+    # skip_count likewise: a full-item field summaries never carry
+    # (Any for the same mypy reason as play_count)
+    skip_count: Any = None
 
 
 @dataclass(kw_only=True, eq=False)
