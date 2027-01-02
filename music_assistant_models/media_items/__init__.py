@@ -50,6 +50,7 @@ from .metadata import (
     MediaItemPalette,
     MediaItemTranscriptCue,
 )
+from .playlist_folder import PlaylistFolder
 from .provider_mapping import ProviderMapping
 from .summary import (
     AlbumSummary,
@@ -102,6 +103,7 @@ __all__ = [
     "PlayableMediaItemType",
     "Playlist",
     "PlaylistAccess",
+    "PlaylistFolder",
     "PlaylistSummary",
     "Podcast",
     "PodcastEpisode",
