@@ -16,6 +16,7 @@ available through the regular ``get`` commands.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from mashumaro.config import BaseConfig
 from mashumaro.dialect import Dialect
@@ -66,6 +67,8 @@ class SummaryDialect(Dialect):
     Serialization dialect for summary items.
 
     Omits None-valued fields and (de)serializes nested metadata as its summary variant.
+    Client-facing fields (media_type, available, provider_mappings) are emitted
+    even at their defaults.
     """
 
     omit_none = True
@@ -95,6 +98,11 @@ class _SummaryBase:
     provider_mappings: set[ProviderMapping] = field(default_factory=set)
     available: bool = True
     metadata: MediaItemMetadata = field(default_factory=MediaItemMetadataSummary)
+    # play_count is a full-item field: summaries never carry it, so it stays
+    # None here and omit_none drops it from slim listing payloads entirely.
+    # Any so the None default stays compatible with the full item's int
+    # definition under multiple inheritance (mypy).
+    play_count: Any = None
 
 
 @dataclass(kw_only=True, eq=False)

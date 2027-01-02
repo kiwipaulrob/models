@@ -238,6 +238,9 @@ class MediaItem(_MediaItemBase):
     date_favorited: datetime | None = None
     position: int | None = None  # required for playlist tracks, optional for all other
     date_added: datetime | None = None  # added to library, or to the playlist for playlist tracks
+    # times the item has been played, library/database items only; the
+    # library's stored counter, already maintained for sorting and statistics
+    play_count: int = 0
 
     def __hash__(self) -> int:
         """Return hash of MediaItem."""
