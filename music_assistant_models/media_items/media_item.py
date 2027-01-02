@@ -412,6 +412,13 @@ class Playlist(_LocalizableTitle, MediaItem):
     # service, which follows the access of that service. Its owner is a user id, unrelated
     # to the display name in `owner` above.
     access: PlaylistAccess | None = None
+    # folder: the path of the folder this playlist is filed under, e.g. "Nuggets/Draft";
+    # None means unfiled. A legacy mirror of folder_id, kept in step by the server so a
+    # client that reads a folder name still sees where the playlist sits.
+    folder: str | None = None
+    # folder_id: item_id of the PlaylistFolder this playlist is filed in; None = unfiled.
+    # Only Music Assistant's own playlists carry a folder; a provider playlist is unfiled.
+    folder_id: int | None = None
 
     def __post_init__(self) -> None:
         """Run some basic sanity checks after init."""
