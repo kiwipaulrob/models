@@ -24,3 +24,6 @@ class FavoriteUpdate(DataClassDictMixin):
     favorite: bool | None
     # the user whose state changed; a client only applies the update for its own user
     user_id: str
+    # the user's own star rating (0.5-5.0 in half-star steps); None means the
+    # user has no rating of their own, so the source rating applies
+    rating: float | None = None
