@@ -103,6 +103,9 @@ class _SummaryBase:
     # Any so the None default stays compatible with the full item's int
     # definition under multiple inheritance (mypy).
     play_count: Any = None
+    # skip_count likewise: a full-item field summaries never carry (Any for the
+    # same mypy reason as play_count).
+    skip_count: Any = None
 
 
 @dataclass(kw_only=True, eq=False)
